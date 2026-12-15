@@ -1,0 +1,62 @@
+/* Design tokens the board's styles expect. Inside Claude these come from the
+   dashboard runtime; here they are defined once, with a dark variant. */
+:root {
+  color-scheme: light dark;
+  --color-bg: #f6f5f1;
+  --color-panel: #ffffff;
+  --color-fg: #1f1e1c;
+  --color-fg-muted: #6b6862;
+  --color-border-line: #e2dfd8;
+  --color-bad: #c8312b;
+  --color-warn: #b45309;
+  --color-ok: #2e7d4f;
+
+  --font-anthropic-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --cds-font-size-caption: 13px;
+  --cds-font-size-body: 15px;
+  --cds-font-size-heading: 17px;
+  --cds-font-size-title: 28px;
+  --cds-font-weight-medium: 600;
+
+  --cds-gap-xs: 4px;
+  --cds-gap-sm: 8px;
+  --cds-gap-md: 12px;
+  --cds-gap-lg: 24px;
+  --cds-pad-md: 12px;
+  --cds-pad-lg: 16px;
+  --cds-radius: 10px;
+
+  --cds-dur-slow: 240ms;
+  --cds-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #191817;
+    --color-panel: #23221f;
+    --color-fg: #f1efe9;
+    --color-fg-muted: #a7a39a;
+    --color-border-line: #3a3833;
+    --color-bad: #f0645c;
+    --color-warn: #f2a33a;
+    --color-ok: #5cc28a;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+body { font-family: var(--font-sans); font-size: var(--cds-font-size-body); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.tb-shell { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+.tb-shell-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tb-shell-brand { font-weight: var(--cds-font-weight-medium); letter-spacing: 0.02em; color: var(--color-fg); }
+#tb-updated.is-error { color: var(--color-bad); }
+.tb-shell-refresh { font: inherit; color: inherit; background: none; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.tb-shell-refresh:hover { color: var(--color-fg); border-color: var(--color-fg-muted); }
+
+/* Runtime helper classes the page uses */
+.dash-skeleton { position: relative; color: transparent !important; background: linear-gradient(90deg, var(--color-border-line) 0%, color-mix(in srgb, var(--color-border-line) 40%, transparent) 50%, var(--color-border-line) 100%); background-size: 200% 100%; border-radius: 6px; min-height: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { .dash-skeleton { animation: dash-shimmer 1.4s linear infinite; } }
+@keyframes dash-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.dash-select { font: inherit; font-size: var(--cds-font-size-body); min-height: 40px; padding: 4px 28px 4px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); }

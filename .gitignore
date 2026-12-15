@@ -14,3 +14,9 @@ exports/
 .DS_Store
 .vscode/
 .idea/
+
+# Cloudflare local files (.dev.vars can hold secrets)
+.dev.vars
+.dev.vars.*
+.wrangler/
+node_modules/

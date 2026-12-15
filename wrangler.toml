@@ -1,0 +1,32 @@
+# Cloudflare Worker for the BadCat Task Board.
+# Deploys from GitHub with Workers Builds (see README "Live link on Cloudflare").
+name = "badcat-task-board"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+# The board page, its shim and theme. Built by scripts/build.py and committed.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Refresh the cached ClickUp data every 15 minutes.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+CLICKUP_TEAM_ID = "90131075748"
+TIMEZONE = "America/Chicago"
+YEAR = "2026"
+# Fill these in after creating the Cloudflare Access application:
+ACCESS_TEAM_DOMAIN = ""   # e.g. "badcat.cloudflareaccess.com"
+ACCESS_AUD = ""           # the application's "Application Audience (AUD) Tag"
+
+# The ClickUp token is a secret, never set here. Add it in the dashboard
+# (Worker → Settings → Variables and Secrets) or with:
+#   npx wrangler secret put CLICKUP_TOKEN
+
+# Optional but recommended: a KV namespace so page loads are instant.
+# Create one named "badcat-task-board-cache", then uncomment and paste its id.
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = ""
