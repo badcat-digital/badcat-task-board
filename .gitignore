@@ -1,0 +1,16 @@
+# Secrets never belong in this repo
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*
+
+# Exports of client data stay out of git
+exports/
+*.csv
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/

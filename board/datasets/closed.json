@@ -1,0 +1,22 @@
+{
+  "title": "ClickUp tasks closed in the last 7 days",
+  "description": "Tasks in the BadCat ClickUp workspace closed on or after the date a week ago.",
+  "source": {
+    "kind": "call",
+    "connector": "ClickUp",
+    "tool": "clickup_filter_tasks",
+    "args": {
+      "date_closed_from": "{{week_ago}}",
+      "fields": ["custom_id", "status", "assignees", "due_date", "list", "date_closed", "tags"],
+      "include_closed": true,
+      "order_by": "updated",
+      "subtasks": true
+    },
+    "rules": {
+      "week_ago": {
+        "description": "The date a week ago",
+        "pattern": "^[0-9]{4}-[01][0-9]-[0-3][0-9]$"
+      }
+    }
+  }
+}

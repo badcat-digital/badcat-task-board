@@ -1,0 +1,16 @@
+{
+  "title": "ClickUp tasks closed in 2026",
+  "description": "Tasks in the BadCat ClickUp workspace closed on or after January 1, 2026, with the date each was closed.",
+  "source": {
+    "kind": "call",
+    "connector": "ClickUp",
+    "tool": "clickup_filter_tasks",
+    "args": {
+      "date_closed_from": "2026-01-01",
+      "include_closed": true,
+      "subtasks": true,
+      "order_by": "updated",
+      "fields": ["custom_id", "status", "assignees", "list", "date_closed", "tags"]
+    }
+  }
+}

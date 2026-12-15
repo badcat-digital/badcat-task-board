@@ -1,0 +1,23 @@
+{
+  "title": "Open ClickUp tasks due by Sunday",
+  "description": "Every open task in the BadCat ClickUp workspace (Team Space and Orabio) with a due date on or before the end of this week, overdue ones included.",
+  "source": {
+    "kind": "call",
+    "connector": "ClickUp",
+    "tool": "clickup_filter_tasks",
+    "args": {
+      "due_date_to": "{{week_end}}",
+      "fields": ["custom_id", "status", "assignees", "due_date", "list", "priority", "tags"],
+      "include_closed": false,
+      "order_by": "due_date",
+      "reverse": true,
+      "subtasks": true
+    },
+    "rules": {
+      "week_end": {
+        "description": "End of the week, as a date",
+        "pattern": "^[0-9]{4}-[01][0-9]-[0-3][0-9]$"
+      }
+    }
+  }
+}

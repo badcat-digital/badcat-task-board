@@ -1,0 +1,17 @@
+{
+  "title": "ClickUp tasks created in 2026, by month",
+  "description": "Tasks in the BadCat ClickUp workspace created in each month of 2026. The stored query is January; the page's loader runs the same search for each later month so far.",
+  "source": {
+    "kind": "call",
+    "connector": "ClickUp",
+    "tool": "clickup_search",
+    "args": {
+      "filters": {
+        "asset_types": ["task"],
+        "created_date_from": "2026-01-01",
+        "created_date_to": "2026-01-31"
+      },
+      "count": 500
+    }
+  }
+}
