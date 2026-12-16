@@ -18,8 +18,8 @@ CLICKUP_TEAM_ID = "90131075748"
 TIMEZONE = "America/Chicago"
 YEAR = "2026"
 # Fill these in after creating the Cloudflare Access application:
-ACCESS_TEAM_DOMAIN = ""   # e.g. "badcat.cloudflareaccess.com"
-ACCESS_AUD = ""           # the application's "Application Audience (AUD) Tag"
+ACCESS_TEAM_DOMAIN = "rapid-term-2546.cloudflareaccess.com"   # e.g. "badcat.cloudflareaccess.com"
+ACCESS_AUD = "2459dccbec6ea3b347de8afac750e4809dc803453939670319d764386a16d560"           # the application's "Application Audience (AUD) Tag"
 
 # The ClickUp token is a secret, never set here. Add it in the dashboard
 # (Worker → Settings → Variables and Secrets) or with:
