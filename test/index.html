@@ -7,7 +7,7 @@
 <title>BadCat Team Tasks</title>
 <link rel="stylesheet" href="/public/theme.css">
 <script src="/public/dash-shim.js"></script>
-<script type="importmap">{"imports":{"/worker/index.js":"/worker/index.js?v=1797525629"}}</script><script type="module" src="/test/mock.js?v=1797525629"></script>
+<script type="importmap">{"imports":{"/worker/index.js":"/worker/index.js?v=1797526072"}}</script><script type="module" src="/test/mock.js?v=1797526072"></script>
 </head>
 <body>
 <div class="tb-shell">
@@ -389,7 +389,7 @@ const STAGE_ORDER = { overdue: 0, today: 1, week: 2, waiting: 3, stale: 4, close
 const TILE_TITLE = { urgent: 'Urgent priority', today: 'Due today', overdue: 'Overdue, last 2 weeks', week: 'Due later this week', waiting: 'Waiting on client', stale: 'Stale tasks (need cleanup)', closed: 'Completed in the last 7 days' };
 const COLS = [
   { key: 'num', label: '#', sort: 'text' },
-  { key: 'contact', label: 'Contact', sort: 'text', group: true, filter: true, tileOnly: true },
+  { key: 'contact', label: 'Contact', sort: 'text', group: true, filter: true },
   { key: 'name', label: 'Task', sort: 'text' },
   { key: 'assignees', label: 'Assignee', sort: 'text', group: true, filter: true, tileOnly: true },
   { key: 'list', label: 'Category', sort: 'text', group: true, filter: true },
