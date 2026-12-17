@@ -27,10 +27,12 @@ for (let i = 0; i < 420; i++) {
   const tags = rand() < 0.12 ? [{ name: 'via granola' }] : rand() < 0.08 ? [{ name: 'via email' }] : [];
   const n = 1 + Math.floor(rand() * 2);
   const assignees = rand() < 0.08 ? [] : Array.from(new Set(Array.from({ length: n }, () => pick(PEOPLE)))).map((u) => ({ username: u }));
+  const client = pick(CLIENTS);
   TASKS.push({
     id: 'mock' + i,
     custom_id: 'TSK-' + (3000 + i),
-    name: pick(CLIENTS) + ': ' + pick(ACTIONS),
+    name: client + ': ' + pick(ACTIONS),
+    custom_fields: rand() < 0.75 ? [{ id: 'cf-contact', name: 'Contact Name', type: 'text', value: client }] : [{ id: 'cf-contact', name: 'Contact Name', type: 'text' }],
     url: 'https://app.clickup.com/t/mock' + i,
     status: isClosed ? { status: 'closed', type: 'closed' } : { status: pick(OPEN), type: 'custom' },
     priority: pick(PRIO),

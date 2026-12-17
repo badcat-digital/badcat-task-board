@@ -12,6 +12,7 @@ in site/shell.html, and copies the shim and theme into public/.
 import pathlib
 import shutil
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -39,7 +40,12 @@ def main() -> None:
 
     if "--test" in sys.argv:
         test = ROOT / "test"
-        extra = '<script type="module" src="/test/mock.js"></script>'
+        # A build stamp on the URLs makes the browser load fresh copies after each build.
+        v = str(int(time.time()))
+        extra = (
+            '<script type="importmap">{"imports":{"/worker/index.js":"/worker/index.js?v=' + v + '"}}</script>'
+            '<script type="module" src="/test/mock.js?v=' + v + '"></script>'
+        )
         (test / "index.html").write_text(compose(extra, "/public/"), encoding="utf-8")
         print("wrote test/index.html (serve the repo root and open /test/)")
 

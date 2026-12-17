@@ -183,7 +183,12 @@ const who = (t) => (t.assignees || []).map((a) => a.username || a.email || '').f
 const statusOf = (t) => (t.status && typeof t.status === 'object' ? t.status.status : t.status) || '';
 const prioOf = (t) => (t.priority && typeof t.priority === 'object' ? t.priority.priority : t.priority) || '';
 const listOf = (t) => (t.list ? t.list.name : '') || '';
-const base = (t) => ({ id: t.id, custom_id: t.custom_id || '', name: t.name || '', url: t.url || '', status: statusOf(t), list: listOf(t), assignees: who(t) });
+// "Contact Name" is a workspace-level text custom field in ClickUp.
+const contactOf = (t) => {
+  const f = (t.custom_fields || []).find((x) => String(x.name || '').trim().toLowerCase() === 'contact name');
+  return f && typeof f.value === 'string' ? f.value.trim() : '';
+};
+const base = (t) => ({ id: t.id, custom_id: t.custom_id || '', name: t.name || '', url: t.url || '', status: statusOf(t), list: listOf(t), assignees: who(t), contact: contactOf(t) });
 
 export async function buildData(env) {
   if (!env.CLICKUP_TOKEN) {

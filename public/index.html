@@ -268,6 +268,7 @@ dash.calc('board', {
   title: 'Tasks sorted into stages',
   description: 'Each task with its task number and stage: stale, waiting on client, overdue, today or later this week. Drops lost, complete, paused and template tasks.',
   fn: (tasks) => {
+    window.TB_HAS_CONTACT = tasks.some((t) => t.contact !== undefined);
     const DAY = 864e5;
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -388,6 +389,7 @@ const STAGE_ORDER = { overdue: 0, today: 1, week: 2, waiting: 3, stale: 4, close
 const TILE_TITLE = { urgent: 'Urgent priority', today: 'Due today', overdue: 'Overdue, last 2 weeks', week: 'Due later this week', waiting: 'Waiting on client', stale: 'Stale tasks (need cleanup)', closed: 'Completed in the last 7 days' };
 const COLS = [
   { key: 'num', label: '#', sort: 'text' },
+  { key: 'contact', label: 'Contact', sort: 'text', group: true, filter: true, tileOnly: true },
   { key: 'name', label: 'Task', sort: 'text' },
   { key: 'assignees', label: 'Assignee', sort: 'text', group: true, filter: true, tileOnly: true },
   { key: 'list', label: 'Category', sort: 'text', group: true, filter: true },
@@ -398,7 +400,8 @@ const COLS = [
 ];
 const DEFAULT_VIEW = () => ({ sort: { col: 'due_ms', dir: 1 }, group: 'bucket', filters: {}, q: '' });
 const TB = window.TB = Object.assign(DEFAULT_VIEW(), { open: '', col: null, collapsed: new Set(['bucket|stale']), openPeople: new Set(), peopleSort: 'most' });
-const CLOSED_COLS = [COLS[0], COLS[1], COLS[2], COLS[3], { key: 'closed_ms', label: 'Closed', sort: 'date', group: true, filter: true }, COLS[4], COLS[5]];
+const C = (k) => COLS.find((c) => c.key === k);
+const CLOSED_COLS = [C('num'), C('contact'), C('name'), C('assignees'), C('list'), { key: 'closed_ms', label: 'Closed', sort: 'date', group: true, filter: true }, C('due_ms'), C('status')];
 const colDef = (k) => COLS.concat(CLOSED_COLS).find((c) => c.key === k);
 const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -419,6 +422,7 @@ function label(col, v) {
   if (col === 'priority') return v === '(none)' ? 'No priority' : v.charAt(0).toUpperCase() + v.slice(1);
   if (col === 'due_ms' || col === 'closed_ms') return v === '(none)' ? 'No date' : fmtDay.format(fromKey(v));
   if (col === 'bucket') return STAGE[v] || v;
+  if (col === 'contact' && v === '(none)') return 'No contact';
   return v;
 }
 function keyOrder(col) {
@@ -547,6 +551,9 @@ function taskRow(t, cols) {
       }
     } else if (c.key === 'assignees') {
       td.textContent = t.assignees || 'Unassigned';
+    } else if (c.key === 'contact' && !t.contact) {
+      td.className += ' tb-td--none';
+      td.textContent = '—';
     } else {
       td.textContent = t[c.key] || '';
     }
@@ -555,6 +562,8 @@ function taskRow(t, cols) {
   return r;
 }
 function table(rows, scope, cols, group) {
+  // Contact Name comes from a ClickUp custom field; hide the column when the data has none.
+  if (!window.TB_HAS_CONTACT) cols = cols.filter((c) => c.key !== 'contact');
   const wrap = document.createElement('div');
   wrap.className = 'tb-tablewrap';
   const tbl = document.createElement('table');
@@ -1190,7 +1199,8 @@ document.addEventListener('input', window.__tbInput);
       box.append(head);
       if (src.status === 'ok' && src.data) {
         const all = src.data.filter((t) => t.month === lst.month).map((t) => ({ ...t, num: window.tbNum(t), bucket: isC ? 'closed' : '', days: null, due_ms: null }));
-        const cols = isC ? [COLS[0], COLS[1], COLS[2], COLS[3], CLOSED_COLS[4], COLS[5]] : [COLS[0], COLS[1], COLS[2], COLS[3], COLS[5]];
+        const pickC = (k) => COLS.concat(CLOSED_COLS).find((c) => c.key === k);
+        const cols = (isC ? ['num', 'contact', 'name', 'assignees', 'list', 'closed_ms', 'status'] : ['num', 'contact', 'name', 'assignees', 'list', 'status']).map(pickC);
         const def = TB.sort.col === 'due_ms' && TB.sort.dir === 1;
         const view = applyView(all, def ? (isC ? { col: 'closed_ms', dir: -1 } : { col: 'num', dir: -1 }) : null);
         if (viewActive()) {
