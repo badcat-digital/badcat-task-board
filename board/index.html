@@ -749,7 +749,7 @@ dash.draw('people', (el) => {
   }
   if (b.status !== 'ok' || p.status !== 'ok' || !b.data || !p.data) { el.replaceChildren(); return; }
   const pick = dash.params().person || '';
-  const cols = COLS.filter((c) => !c.tileOnly);
+  const cols = COLS.filter((c) => !c.tileOnly && c.key !== 'priority');
   const cards = [];
   tbSortPeople(p.data).filter((r) => !pick || r.person === pick).forEach((r) => {
     const mine = b.data.filter((t) => vals('assignees', t).includes(r.person));
