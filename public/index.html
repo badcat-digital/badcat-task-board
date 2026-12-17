@@ -130,7 +130,6 @@
   <section class="tb-group" id="must-address" aria-labelledby="must-title">
     <h2 class="tb-title" id="must-title">Key Watch Items</h2>
     <div class="tb-tiles" id="must-tiles">
-      <button type="button" class="tb-tile tb-tile--bad" id="tile-urgent" data-act="tile" data-tile="urgent" aria-expanded="false" aria-controls="tile-panel-must"><span class="tb-tile-label">Urgent priority</span><span class="tb-num dash-skeleton" data-draw="sum_urgent" data-source="summary" data-field="urgent" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
       <button type="button" class="tb-tile tb-tile--warn" id="tile-today" data-act="tile" data-tile="today" aria-expanded="false" aria-controls="tile-panel-must"><span class="tb-tile-label">Due today</span><span class="tb-num dash-skeleton" data-draw="sum_today" data-source="summary" data-field="today" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
       <button type="button" class="tb-tile tb-tile--bad" id="tile-overdue" data-act="tile" data-tile="overdue" aria-expanded="false" aria-controls="tile-panel-must"><span class="tb-tile-label">Overdue, last 2 weeks</span><span class="tb-num dash-skeleton" data-draw="sum_overdue" data-source="summary" data-field="overdue" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
     </div>
@@ -180,7 +179,6 @@
       <li>Each person's tile shows how many tasks are assigned to them on this board, stale ones included. Tap a tile to open their tasks, and tap it again to close it. Open all and Close all do every tile at once. Sort people puts the tiles in order by number of tasks (the default), urgency (due today plus overdue) or name. Unassigned always comes last.</li>
       <li>Tap or click any column heading to sort by it, filter it or group by it. The same view applies to every card. Tap a group's heading to fold or unfold it.</li>
       <li>Tap a total at the top to list its tasks for the whole team. Tap it again to hide them.</li>
-      <li><b>Urgent priority</b> lists every open task on the board with Urgent priority in ClickUp, stale ones included, grouped by stage.</li>
       <li><b>Completed, last 7 days</b> lists tasks closed in ClickUp from a week ago through today, newest first. These tasks don't appear on the person tiles or in their counts.</li>
       <li><b>#</b> is the task's number in ClickUp. You can search for it here or paste it into ClickUp's search. When Custom Task IDs are turned on in ClickUp, the board shows those numbers instead.</li>
       <li><b>MTG</b> and <b>EML</b> numbers mark where a task came from. A task tagged <b>via granola</b> in ClickUp shows as MTG (from a meeting), and one tagged <b>via email</b> shows as EML. The number stays the same as its ClickUp number, so MTG-2045 is TSK-2045 in ClickUp. Search here finds it by either one.</li>
@@ -640,7 +638,7 @@ function count(person, field, n, text, cls) {
   return s;
 }
 
-['urgent', 'today', 'overdue', 'week', 'waiting', 'stale'].forEach((f) => {
+['today', 'overdue', 'week', 'waiting', 'stale'].forEach((f) => {
   dash.draw('sum_' + f, (el) => {
     const s = dash.data('summary');
     if (s.status === 'loading') { el.textContent = ''; setLoading(el, true); return; }
