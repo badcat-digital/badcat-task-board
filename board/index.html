@@ -10,10 +10,10 @@
 .tb-tile { font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: manipulation; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
 .tb-tile:hover { border-color: var(--color-fg-muted); }
 .tb-tile.is-open { outline: 2px solid var(--color-fg); outline-offset: -2px; }
-#must-tiles .tb-tile:has(.tb-num[data-hot]) { background: linear-gradient(135deg, color-mix(in srgb, var(--color-bad) 10%, var(--color-panel)), color-mix(in srgb, var(--color-bad) 30%, var(--color-panel))); border-color: color-mix(in srgb, var(--color-bad) 55%, var(--color-panel)); }
-#must-tiles .tb-tile:has(.tb-num[data-hot]):hover { border-color: var(--color-bad); }
-#must-tiles .tb-tile:has(.tb-num[data-hot]) .tb-tile-label, #must-tiles .tb-tile:has(.tb-num[data-hot]) .tb-tile-hint { color: var(--color-fg); }
-#must-tiles .tb-tile:has(.tb-num[data-hot]) .tb-num { color: var(--color-bad); }
+#must-tiles .tb-tile:not([data-tile="waiting"]):has(.tb-num[data-hot]) { background: linear-gradient(135deg, color-mix(in srgb, var(--color-bad) 10%, var(--color-panel)), color-mix(in srgb, var(--color-bad) 30%, var(--color-panel))); border-color: color-mix(in srgb, var(--color-bad) 55%, var(--color-panel)); }
+#must-tiles .tb-tile:not([data-tile="waiting"]):has(.tb-num[data-hot]):hover { border-color: var(--color-bad); }
+#must-tiles .tb-tile:not([data-tile="waiting"]):has(.tb-num[data-hot]) .tb-tile-label, #must-tiles .tb-tile:not([data-tile="waiting"]):has(.tb-num[data-hot]) .tb-tile-hint { color: var(--color-fg); }
+#must-tiles .tb-tile:not([data-tile="waiting"]):has(.tb-num[data-hot]) .tb-num { color: var(--color-bad); }
 #tile-today { --tb-yellow: #ffd60a; }
 #must-tiles #tile-today:has(.tb-num[data-hot]) { background: linear-gradient(135deg, color-mix(in srgb, var(--tb-yellow) 22%, var(--color-panel)) 0%, color-mix(in srgb, var(--tb-yellow) 55%, var(--color-panel)) 55%, color-mix(in srgb, var(--tb-yellow) 85%, var(--color-panel)) 100%); border-color: var(--tb-yellow); }
 #must-tiles #tile-today:has(.tb-num[data-hot]):hover { border-color: color-mix(in srgb, var(--tb-yellow) 70%, var(--color-fg)); }
@@ -112,6 +112,7 @@
   <section class="tb-group" id="must-address" aria-labelledby="must-title">
     <h2 class="tb-title" id="must-title">Key Watch Items</h2>
     <div class="tb-tiles" id="must-tiles">
+      <button type="button" class="tb-tile" id="tile-waiting" data-act="tile" data-tile="waiting" aria-expanded="false" aria-controls="tile-panel-must"><span class="tb-tile-label">Waiting on client</span><span class="tb-num dash-skeleton" data-draw="sum_waiting" data-source="summary" data-field="waiting" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
       <button type="button" class="tb-tile tb-tile--warn" id="tile-today" data-act="tile" data-tile="today" aria-expanded="false" aria-controls="tile-panel-must"><span class="tb-tile-label">Due today</span><span class="tb-num dash-skeleton" data-draw="sum_today" data-source="summary" data-field="today" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
       <button type="button" class="tb-tile tb-tile--bad" id="tile-overdue" data-act="tile" data-tile="overdue" aria-expanded="false" aria-controls="tile-panel-must"><span class="tb-tile-label">Overdue, last 2 weeks</span><span class="tb-num dash-skeleton" data-draw="sum_overdue" data-source="summary" data-field="overdue" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
     </div>
@@ -124,7 +125,6 @@
 
   <section class="tb-tiles" id="tiles" aria-label="Totals">
     <button type="button" class="tb-tile" id="tile-week" data-act="tile" data-tile="week" aria-expanded="false" aria-controls="tile-panel"><span class="tb-tile-label">Due later this week</span><span class="tb-num dash-skeleton" data-draw="sum_week" data-source="summary" data-field="week" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
-    <button type="button" class="tb-tile" id="tile-waiting" data-act="tile" data-tile="waiting" aria-expanded="false" aria-controls="tile-panel"><span class="tb-tile-label">Waiting on client</span><span class="tb-num dash-skeleton" data-draw="sum_waiting" data-source="summary" data-field="waiting" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
     <button type="button" class="tb-tile tb-tile--muted" id="tile-stale" data-act="tile" data-tile="stale" aria-expanded="false" aria-controls="tile-panel"><span class="tb-tile-label">Stale (needs cleanup)</span><span class="tb-num dash-skeleton" data-draw="sum_stale" data-source="summary" data-field="stale" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
     <button type="button" class="tb-tile tb-tile--ok" id="tile-closed" data-act="tile" data-tile="closed" aria-expanded="false" aria-controls="tile-panel"><span class="tb-tile-label">Completed, last 7 days</span><span class="tb-num dash-skeleton" data-draw="sum_closed" data-source="closed_summary" data-field="closed" data-row="0"></span><span class="tb-tile-hint"><span class="tb-hint-show">Show tasks</span><span class="tb-hint-hide">Hide tasks</span></span></button>
   </section>
@@ -165,7 +165,7 @@
       <li><b>#</b> is the task's number in ClickUp. You can search for it here or paste it into ClickUp's search. When Custom Task IDs are turned on in ClickUp, the board shows those numbers instead.</li>
       <li><b>MTG</b> and <b>EML</b> numbers mark where a task came from. A task tagged <b>via granola</b> in ClickUp shows as MTG (from a meeting), and one tagged <b>via email</b> shows as EML. The number stays the same as its ClickUp number, so MTG-2045 is TSK-2045 in ClickUp. Search here finds it by either one.</li>
       <li>Tasks come live from ClickUp: every open task in Team Space and the Orabio space that is due by Sunday. Tasks with no due date are not shown.</li>
-      <li><b>Overdue</b> means past due by up to <span data-draw="stale_days"></span> days. Anything older counts as <b>stale</b> and probably needs closing or a new due date in ClickUp. <b>Waiting on client</b> means the status is client proofing or emailed to client.</li>
+      <li><b>Overdue</b> means past due by up to <span data-draw="stale_days"></span> days. Anything older counts as <b>stale</b> and probably needs closing or a new due date in ClickUp. <b>Waiting on client</b> means the status is client proofing, emailed to client, client edits or client review.</li>
       <li>Not shown: tasks with status lost, complete or paused, and template tasks (any name containing &ldquo;template&rdquo;). A task with several assignees appears on each of their cards. The board reloads from ClickUp every 15 minutes while it is open.</li>
       <li><b>2026 Opened vs Closed</b> counts every task and subtask created in ClickUp in each month of 2026, and every one closed that month, templates and stale tasks included. Hover over a month to see its numbers. Tap or click any bar to list the tasks behind it, and switch between Opened and Closed above the list. Tap the same bar again or Close to hide it. The list sorts, filters and groups like the other tables. The dashed lines are straight-line trends, one per color, fitted to the full months only, so the current part-month doesn't pull them down. The legend shows how much each trend rises or falls per month. <b>Closure rate</b> is tasks closed divided by tasks opened, so over 100% means the backlog shrank that month. Tasks with a status like On website that ClickUp doesn't count as closed are not counted. This chart loads once when the board opens.</li>
     </ul>
@@ -253,7 +253,7 @@ dash.calc('board', {
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const staleDays = window.TB_STALE_DAYS;
-    const waiting = ['client proofing', 'emailed to client'];
+    const waiting = ['client proofing', 'emailed to client', 'client edits', 'client review'];
     const hidden = ['lost', 'complete', 'closed', 'paused'];
     return tasks
       .filter((t) => t.due_ms != null && !hidden.includes(String(t.status).toLowerCase()) && !/template/i.test(t.name))
@@ -689,7 +689,7 @@ dash.draw('tile_panel', (el) => {
   const isClosed = TB.open === 'closed';
   const b = dash.data(isClosed ? 'closed_board' : 'board');
   const s = dash.data(isClosed ? 'closed_summary' : 'summary');
-  const openGroup = ['urgent', 'today', 'overdue'].includes(TB.open) ? 'must' : 'team';
+  const openGroup = ['waiting', 'today', 'overdue'].includes(TB.open) ? 'must' : 'team';
   if (!TB.open || (el.dataset.group || 'team') !== openGroup) { el.replaceChildren(); return; }
   if (b.status === 'error') {
     const m = document.createElement('p'); m.className = 'tb-msg'; m.textContent = 'These tasks could not be loaded from ClickUp.';
