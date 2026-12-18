@@ -22,9 +22,14 @@ const CACHE_KEY = 'dashboard:v1';
 const MAX_AGE_MS = 20 * 60 * 1000; // serve cached data up to 20 minutes old
 const MAX_PAGES = 60;              // about 6,000 tasks per sweep
 const PAGE_BATCH = 4;              // pages fetched at once (ClickUp allows ~100 requests a minute)
+const WAIT_MS = 20 * 1000;         // how long a page load waits for fresh data before showing the last copy
+const STUCK_MS = 90 * 1000;        // a rebuild running longer than this is abandoned
+const CALL_TIMEOUT_MS = 20 * 1000; // one ClickUp request
 
-let memo = null;       // per-isolate fallback when there is no KV binding
-let inflight = null;   // de-duplicates concurrent rebuilds
+let memo = null;          // per-isolate fallback when there is no KV binding
+let inflight = null;      // de-duplicates concurrent rebuilds
+let inflightAt = 0;
+let lastError = null;     // the last failed rebuild, shown on the board
 let jwksCache = null;
 
 export default {
@@ -62,6 +67,7 @@ function health(env) {
   return json({
     ok: true,
     clickup_token_set: !!env.CLICKUP_TOKEN,
+    last_refresh_error: lastError,
     cache_bound: !!env.CACHE,
     sign_in_configured: !!(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD),
   });
@@ -71,27 +77,40 @@ function health(env) {
 
 async function getData(env, ctx, fresh) {
   const now = Date.now();
-  if (!fresh) {
-    const cached = env.CACHE ? await env.CACHE.get(CACHE_KEY, 'json') : memo;
-    if (cached && now - Date.parse(cached.generated_at) < MAX_AGE_MS) return cached;
-    if (cached && ctx) {
-      // Serve what we have now; refresh in the background.
-      ctx.waitUntil(rebuild(env).catch(() => {}));
-      return cached;
-    }
+  const cached = env.CACHE ? await env.CACHE.get(CACHE_KEY, 'json') : memo;
+  if (!fresh && cached && now - Date.parse(cached.generated_at) < MAX_AGE_MS) return cached;
+  if (fresh || !cached) return rebuild(env);
+  // The copy is old: wait a while for fresh data, and if ClickUp is slow or
+  // failing, show the old copy with the reason so the board says so.
+  const job = rebuild(env);
+  if (ctx) ctx.waitUntil(job.catch(() => {}));
+  try {
+    return await Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error('ClickUp is taking too long to answer')), WAIT_MS))]);
+  } catch (e) {
+    return { ...cached, refresh_error: String(e && e.message || e) };
   }
-  return rebuild(env);
 }
 
 function rebuild(env) {
+  // A rebuild cut off mid-way (Cloudflare stops background work after about
+  // 30 seconds) never settles; don't let it block every later refresh.
+  if (inflight && Date.now() - inflightAt > STUCK_MS) inflight = null;
   if (!inflight) {
-    inflight = buildData(env)
+    inflightAt = Date.now();
+    const job = buildData(env)
       .then(async (data) => {
         memo = data;
+        lastError = null;
         if (env.CACHE) await env.CACHE.put(CACHE_KEY, JSON.stringify(data));
         return data;
       })
-      .finally(() => { inflight = null; });
+      .catch((e) => {
+        lastError = String(e && e.message || e);
+        console.error('Board refresh failed:', lastError);
+        throw e;
+      })
+      .finally(() => { if (inflight === job) inflight = null; });
+    inflight = job;
   }
   return inflight;
 }
@@ -105,7 +124,7 @@ async function clickup(env, path, params) {
     else if (v != null) qs.append(k, String(v));
   }
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(API + path + '?' + qs, { headers: { Authorization: env.CLICKUP_TOKEN } });
+    const res = await fetch(API + path + '?' + qs, { headers: { Authorization: env.CLICKUP_TOKEN }, signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
     if (res.status === 429) {
       const reset = Number(res.headers.get('X-RateLimit-Reset')) * 1000;
       const wait = reset ? Math.min(Math.max(reset - Date.now(), 1000), 30000) : 5000;

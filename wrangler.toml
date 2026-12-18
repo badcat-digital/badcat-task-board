@@ -30,3 +30,8 @@ ACCESS_AUD = "2459dccbec6ea3b347de8afac750e4809dc803453939670319d764386a16d560" 
 # [[kv_namespaces]]
 # binding = "CACHE"
 # id = ""
+
+# Keep the Worker's logs (including failed ClickUp refreshes) in the
+# dashboard: Workers & Pages -> badcat-task-board -> Observability.
+[observability]
+enabled = true

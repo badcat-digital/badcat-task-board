@@ -74,6 +74,8 @@ window.fetch = async (input, init) => {
   const url = new URL(typeof input === 'string' ? input : input.url, location.href);
   if (url.hostname === 'api.clickup.com') {
     await new Promise((r) => setTimeout(r, 15));
+    // Set window.__mockClickUpDown = true in the console to test a ClickUp outage.
+    if (window.__mockClickUpDown) return new Response('{"err":"Service unavailable"}', { status: 503 });
     return new Response(JSON.stringify(clickupResponse(url)), { headers: { 'content-type': 'application/json' } });
   }
   if (url.pathname === '/api/data' || url.pathname === '/api/health') {

@@ -17,6 +17,7 @@
   var loading = false;
   var drawQueued = false;
   var lastUpdated = null;
+  var refreshError = '';
 
   DATASETS.forEach(function (n) { state[n] = { status: 'loading', data: null }; });
 
@@ -70,7 +71,9 @@
     if (!lastUpdated) return;
     var mins = Math.round((Date.now() - lastUpdated.getTime()) / 60000);
     var t = lastUpdated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    setStatusLine('Updated from ClickUp at ' + t + (mins >= 2 ? ' (' + mins + ' min ago)' : ''));
+    var line = 'Updated from ClickUp at ' + t + (mins >= 2 ? ' (' + mins + ' min ago)' : '');
+    if (refreshError) line += '. Could not refresh: ' + refreshError;
+    setStatusLine(line, !!refreshError);
   }
 
   function load(fresh) {
@@ -92,6 +95,7 @@
         });
         loaded = true;
         lastUpdated = body.generated_at ? new Date(body.generated_at) : new Date();
+        refreshError = body.refresh_error || '';
         recompute();
         drawAll();
       })
