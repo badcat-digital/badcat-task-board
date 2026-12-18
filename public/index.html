@@ -181,7 +181,7 @@
       <li>Tap a total at the top to list its tasks for the whole team. Tap it again to hide them.</li>
       <li><b>Completed, last 7 days</b> lists tasks closed in ClickUp from a week ago through today, newest first. These tasks don't appear on the person tiles or in their counts.</li>
       <li><b>#</b> is the task's number in ClickUp. You can search for it here or paste it into ClickUp's search. When Custom Task IDs are turned on in ClickUp, the board shows those numbers instead.</li>
-      <li><b>MTG</b> and <b>EML</b> numbers mark where a task came from. A task tagged <b>via granola</b> in ClickUp shows as MTG (from a meeting), and one tagged <b>via email</b> shows as EML. The number stays the same as its ClickUp number, so MTG-2045 is TSK-2045 in ClickUp. Search here finds it by either one.</li>
+      <li><b>MTG</b>, <b>EML</b> and <b>SITE</b> numbers mark where a task came from. A task tagged <b>via granola</b> in ClickUp shows as MTG (from a meeting), one tagged <b>via email</b> shows as EML, and one tagged <b>via site check</b> shows as SITE (from the monthly website check). The number stays the same as its ClickUp number, so MTG-2045 is TSK-2045 in ClickUp. Search here finds it by either one.</li>
       <li>Tasks come live from ClickUp: every open task in Team Space and the Orabio space that is due by Sunday. Tasks with no due date are not shown.</li>
       <li><b>Overdue</b> means past due by up to <span data-draw="stale_days"></span> days. Anything older counts as <b>stale</b> and probably needs closing or a new due date in ClickUp. <b>Waiting on client</b> means the status is client proofing, emailed to client, client edits or client review.</li>
       <li>Not shown: tasks with status lost, complete or paused, and template tasks (any name containing &ldquo;template&rdquo;). A task with several assignees appears on each of their cards. The board reloads from ClickUp every 15 minutes while it is open.</li>
@@ -204,7 +204,7 @@ window.tbDaysAgo = function (n) {
   const p = (x) => String(x).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 };
-window.TB_SOURCE_TAGS = { 'via granola': 'MTG', 'via email': 'EML' };
+window.TB_SOURCE_TAGS = { 'via granola': 'MTG', 'via email': 'EML', 'via site check': 'SITE' };
 window.tbTags = function (t) { return (t.tags || []).map((x) => String(x && typeof x === 'object' ? x.name : x)).join(', '); };
 window.tbNum = function (t) {
   const tags = String(t.tags || '').toLowerCase().split(', ');

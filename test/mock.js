@@ -24,7 +24,7 @@ for (let i = 0; i < 420; i++) {
   const isClosed = rand() < 0.62 && created < now - DAY;
   const closedAt = isClosed ? Math.min(now - 3600e3, created + Math.floor(rand() * 60 * DAY)) : null;
   const due = rand() < 0.85 ? now + Math.floor((rand() * 40 - 30) * DAY) : null;
-  const tags = rand() < 0.12 ? [{ name: 'via granola' }] : rand() < 0.08 ? [{ name: 'via email' }] : [];
+  const tags = rand() < 0.12 ? [{ name: 'via granola' }] : rand() < 0.08 ? [{ name: 'via email' }] : rand() < 0.06 ? [{ name: 'via site check' }] : [];
   const n = 1 + Math.floor(rand() * 2);
   const assignees = rand() < 0.08 ? [] : Array.from(new Set(Array.from({ length: n }, () => pick(PEOPLE)))).map((u) => ({ username: u }));
   const client = pick(CLIENTS);
