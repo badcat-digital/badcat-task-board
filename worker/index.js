@@ -203,19 +203,18 @@ export async function buildData(env) {
   const year = Number(env.YEAR) || today.y;
 
   const weekEnd = addDays(today.y, today.m, today.d, (7 - today.wd) % 7);
-  const afterWeekEnd = addDays(weekEnd.y, weekEnd.m, weekEnd.d, 1);
   const weekAgo = addDays(today.y, today.m, today.d, -7);
   const weekAgoMs = midnight(weekAgo.y, weekAgo.m, weekAgo.d, tz);
   const yearStartMs = midnight(year, 1, 1, tz);
   const yearEndMs = midnight(year + 1, 1, 1, tz);
 
-  // 1) Open tasks due by the end of this week (overdue and stale included).
+  // 1) Every open task, whatever its due date (the page drops unassigned
+  //    tasks due after this week).
   // 2) Every task touched since Jan 1, open or closed: covers tasks created
   //    this year, closed this year and closed in the last 7 days.
   const [open, year_] = await Promise.all([
     allTasks(env, {
       include_closed: false, subtasks: true, order_by: 'due_date', reverse: true,
-      due_date_lt: midnight(afterWeekEnd.y, afterWeekEnd.m, afterWeekEnd.d, tz),
     }),
     allTasks(env, {
       include_closed: true, subtasks: true, order_by: 'updated',
