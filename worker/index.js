@@ -22,11 +22,12 @@ const CACHE_KEY = 'dashboard:v1';
 const MAX_AGE_MS = 20 * 60 * 1000; // serve cached data up to 20 minutes old
 const MAX_PAGES = 60;              // about 6,000 tasks per sweep
 const PAGE_BATCH = 4;              // pages fetched at once (ClickUp allows ~100 requests a minute)
-const WAIT_MS = 20 * 1000;         // how long a page load waits for fresh data before showing the last copy
+const WAIT_MS = 20 * 1000;         // how long the Refresh button waits for ClickUp before showing the saved copy
 const STUCK_MS = 90 * 1000;        // a rebuild running longer than this is abandoned
 const CALL_TIMEOUT_MS = 20 * 1000; // one ClickUp request
+const MIN_REFRESH_MS = 60 * 1000;  // the Refresh button reaches ClickUp at most once a minute
 
-let memo = null;          // per-isolate fallback when there is no KV binding
+let memo = null;          // this isolate's own copy (the shared one is in KV)
 let inflight = null;      // de-duplicates concurrent rebuilds
 let inflightAt = 0;
 let lastError = null;     // the last failed rebuild, shown on the board
@@ -75,20 +76,41 @@ function health(env) {
 
 // ---------- data, with caching ----------
 
-async function getData(env, ctx, fresh) {
-  const now = Date.now();
-  const cached = env.CACHE ? await env.CACHE.get(CACHE_KEY, 'json') : memo;
-  if (!fresh && cached && now - Date.parse(cached.generated_at) < MAX_AGE_MS) return cached;
-  if (fresh || !cached) return rebuild(env);
-  // The copy is old: wait a while for fresh data, and if ClickUp is slow or
-  // failing, show the old copy with the reason so the board says so.
-  const job = rebuild(env);
-  if (ctx) ctx.waitUntil(job.catch(() => {}));
-  try {
-    return await Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error('ClickUp is taking too long to answer')), WAIT_MS))]);
-  } catch (e) {
-    return { ...cached, refresh_error: String(e && e.message || e) };
+// The newest saved copy: the shared KV copy, or this isolate's own if newer
+// (KV can take up to a minute to show a new write everywhere).
+async function readCache(env) {
+  let shared = null;
+  if (env.CACHE) {
+    try { shared = await env.CACHE.get(CACHE_KEY, 'json'); } catch (e) { console.error('Cache read failed:', e); }
   }
+  const t = (d) => (d ? Date.parse(d.generated_at) || 0 : -1);
+  return t(memo) > t(shared) ? memo : shared;
+}
+
+// Page loads never wait on ClickUp when a saved copy exists: the cron keeps
+// that copy fresh. Only the very first load, with nothing saved, waits.
+async function getData(env, ctx, fresh) {
+  const cached = await readCache(env);
+  if (!cached) return rebuild(env);
+  const age = Date.now() - Date.parse(cached.generated_at);
+  const withError = () => (lastError ? { ...cached, refresh_error: lastError } : cached);
+
+  // Refresh button: fetch from ClickUp, but not more than once a minute, and
+  // fall back to the saved copy if ClickUp is slow or failing.
+  if (fresh && age >= MIN_REFRESH_MS) {
+    const job = rebuild(env);
+    if (ctx) ctx.waitUntil(job.catch(() => {}));
+    try {
+      return await Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error('ClickUp is taking too long to answer')), WAIT_MS))]);
+    } catch (e) {
+      return { ...cached, refresh_error: String(e && e.message || e) };
+    }
+  }
+
+  // The copy is old (the cron has not refreshed it): show it now and refresh
+  // in the background.
+  if (age >= MAX_AGE_MS && ctx) ctx.waitUntil(rebuild(env).catch(() => {}));
+  return age >= MAX_AGE_MS ? withError() : cached;
 }
 
 function rebuild(env) {
@@ -101,7 +123,9 @@ function rebuild(env) {
       .then(async (data) => {
         memo = data;
         lastError = null;
-        if (env.CACHE) await env.CACHE.put(CACHE_KEY, JSON.stringify(data));
+        if (env.CACHE) {
+          try { await env.CACHE.put(CACHE_KEY, JSON.stringify(data)); } catch (e) { console.error('Cache write failed:', e); }
+        }
         return data;
       })
       .catch((e) => {

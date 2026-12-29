@@ -67,6 +67,12 @@ const env = {
   TIMEZONE: 'America/Chicago',
   YEAR: String(new Date().getFullYear()),
   ALLOW_UNAUTHENTICATED: 'true',
+  // A stand-in for the KV namespace. window.__mockKV lets a tester age or clear it.
+  CACHE: (window.__mockKV = {
+    store: new Map(),
+    async get(k, type) { const v = this.store.get(k); return v == null ? null : type === 'json' ? JSON.parse(v) : v; },
+    async put(k, v) { this.store.set(k, v); },
+  }),
 };
 const ctx = { waitUntil: (p) => p && p.catch && p.catch(() => {}) };
 

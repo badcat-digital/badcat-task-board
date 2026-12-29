@@ -25,11 +25,11 @@ ACCESS_AUD = "2459dccbec6ea3b347de8afac750e4809dc803453939670319d764386a16d560" 
 # (Worker → Settings → Variables and Secrets) or with:
 #   npx wrangler secret put CLICKUP_TOKEN
 
-# Optional but recommended: a KV namespace so page loads are instant.
-# Create one named "badcat-task-board-cache", then uncomment and paste its id.
-# [[kv_namespaces]]
-# binding = "CACHE"
-# id = ""
+# Shared saved copy of the ClickUp data (KV namespace "badcat-task-board-cache").
+# The cron refreshes it; page loads read it, so they never wait on ClickUp.
+[[kv_namespaces]]
+binding = "CACHE"
+id = "fe8a1f9b93a14228b1ef3c008fbcf7cf"
 
 # Keep the Worker's logs (including failed ClickUp refreshes) in the
 # dashboard: Workers & Pages -> badcat-task-board -> Observability.

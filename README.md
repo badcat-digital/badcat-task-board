@@ -90,14 +90,16 @@ cron every 15 min ──> Worker refreshes the cache from the ClickUp API
 
 - **Data:** `/api/data` makes two sweeps of ClickUp's API: open tasks due by
   Sunday, and every task updated since January 1. It builds the same four
-  datasets the artifact loads, about 25 to 30 API calls in all. With the
-  optional KV cache, page loads are instant and the cron keeps the data at most
-  15 minutes old. Without it, the Worker keeps a short in-memory copy.
+  datasets the artifact loads, about 25 to 30 API calls in all. The result is
+  saved in a shared KV store (`badcat-task-board-cache`). The cron refreshes it
+  every 15 minutes and page loads only read it, so they never wait on ClickUp.
+  Only the very first load, with nothing saved yet, waits for ClickUp.
 - **Privacy:** `/api/data` answers only requests that carry a valid Cloudflare
   Access sign-in token for this app. Until Access is set up it refuses every
   request, so client data is never on an open URL. The page itself holds no data.
 - **Refresh:** the page reloads data every 15 minutes, when the screen wakes up,
-  and when someone taps Refresh, which reads straight from ClickUp.
+  and when someone taps Refresh. Refresh reads straight from ClickUp, at most
+  once a minute; if ClickUp is slow or down it shows the saved copy and says so.
 
 ### One-time setup (in the Cloudflare dashboard, signed in as marketing@)
 
@@ -122,9 +124,10 @@ cron every 15 min ──> Worker refreshes the cache from the ClickUp API
    team domain (`<team>.cloudflareaccess.com`) into `ACCESS_AUD` and
    `ACCESS_TEAM_DOMAIN` in `wrangler.toml`, then commit. Or ask Claude to
    do it.
-6. **Optional, recommended: the cache.** Go to Storage & Databases → KV →
-   Create `badcat-task-board-cache`. Paste its id into the commented
-   `[[kv_namespaces]]` block in `wrangler.toml` and uncomment it.
+6. **The cache (done).** Storage & Databases → Workers KV →
+   `badcat-task-board-cache`. Its id is in the `[[kv_namespaces]]` block in
+   `wrangler.toml`. Don't add the binding in the dashboard: deploys follow
+   `wrangler.toml`.
 7. **Check it.** `https://<worker-url>/api/health` should show
    `clickup_token_set`, `sign_in_configured` and (with step 6) `cache_bound`
    all `true`. Then open the board.
