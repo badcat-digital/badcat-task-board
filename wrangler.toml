@@ -29,7 +29,7 @@ ACCESS_AUD = "2459dccbec6ea3b347de8afac750e4809dc803453939670319d764386a16d560" 
 # The cron refreshes it; page loads read it, so they never wait on ClickUp.
 [[kv_namespaces]]
 binding = "CACHE"
-id = "fe8a1f9b93a14228b1ef3c008fbcf7cf"
+id = "2ea3da8d47814ec38f7c7ea3d4dc6928"
 
 # Keep the Worker's logs (including failed ClickUp refreshes) in the
 # dashboard: Workers & Pages -> badcat-task-board -> Observability.
